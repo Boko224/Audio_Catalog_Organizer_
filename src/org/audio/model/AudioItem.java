@@ -1,3 +1,5 @@
+package org.audio.model;
+
 import java.io.Serializable;
 
 public abstract class AudioItem implements Serializable {
@@ -17,11 +19,21 @@ public abstract class AudioItem implements Serializable {
         this.duration = duration;
     }
 
-    public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-    public String getGenre() { return genre; }
-    public int getYear() { return year; }
-    public double getDuration() { return duration; }
+    public String getTitle(){
+        return title; 
+        }
+    public String getAuthor(){
+        return author; 
+        }
+    public String getGenre(){
+        return genre;    
+        }
+    public int getYear(){
+        return year; 
+        }
+    public double getDuration(){
+        return duration; 
+        }
 
     @Override
     public String toString() {

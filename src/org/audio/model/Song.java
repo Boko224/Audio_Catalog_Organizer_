@@ -1,3 +1,4 @@
+package org.audio.model;
 
 public class Song extends AudioItem {
     public Song(String title, String author, String genre, int year, double duration) {

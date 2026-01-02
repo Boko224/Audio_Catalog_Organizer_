@@ -1,7 +1,10 @@
+package org.audio.service;
+
 import java.io.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
+import org.audio.model.AudioItem;
+import org.audio.model.Playlist;
 
 public class CatalogManager {
     private List<AudioItem> mainCatalog;
@@ -14,45 +17,37 @@ public class CatalogManager {
         loadData(); 
     }
 
-    // --- ADD / REMOVE ---
+    // --- УПРАВЛЕНИЕ НА КАТАЛОГА ---
     public void addItem(AudioItem item) {
         mainCatalog.add(item);
-        System.out.println(" Successfully added: " + item.getTitle());
     }
 
-    public void removeItem(String title) {
-        boolean removed = mainCatalog.removeIf(i -> i.getTitle().equalsIgnoreCase(title));
-        if (removed) System.out.println(" Item removed.");
-        else System.out.println(" Item not found.");
+    public List<AudioItem> getCatalog() {
+        return mainCatalog;
     }
 
-    // --- SEARCH / FILTER ---
-    public void search(String query) {
-        System.out.println("--- Search Results: " + query + " ---");
-        mainCatalog.stream()
+    public List<AudioItem> search(String query) {
+        return mainCatalog.stream()
                 .filter(i -> i.getTitle().toLowerCase().contains(query.toLowerCase()) || 
                              i.getAuthor().toLowerCase().contains(query.toLowerCase()))
-                .forEach(System.out::println);
+                .collect(Collectors.toList());
     }
 
-    public void filterByGenre(String genre) {
-        System.out.println("--- Genre: " + genre + " ---");
-        mainCatalog.stream()
+    public List<AudioItem> filterByGenre(String genre) {
+        return mainCatalog.stream()
                 .filter(i -> i.getGenre().equalsIgnoreCase(genre))
-                .forEach(System.out::println);
+                .collect(Collectors.toList());
     }
-
-    public void showSortedCatalog() {
-        System.out.println("--- All Items (Sorted by Title) ---");
-        mainCatalog.stream()
+    
+    public List<AudioItem> getSortedCatalog() {
+        return mainCatalog.stream()
                 .sorted(Comparator.comparing(AudioItem::getTitle))
-                .forEach(System.out::println);
+                .collect(Collectors.toList());
     }
 
-    // --- PLAYLISTS ---
+    // --- УПРАВЛЕНИЕ НА ПЛЕЙЛИСТИ ---
     public void createPlaylist(String name) {
         allPlaylists.add(new Playlist(name));
-        System.out.println(" Playlist '" + name + "' created.");
     }
 
     public Playlist getPlaylist(String name) {
@@ -62,13 +57,11 @@ public class CatalogManager {
                 .orElse(null);
     }
 
-    public void showAllPlaylists() {
-        if (allPlaylists.isEmpty()) System.out.println("No playlists found.");
-        else allPlaylists.forEach(System.out::println);
+    public List<Playlist> getAllPlaylists() {
+        return allPlaylists;
     }
 
-    // --- FILE I/O ---
-    
+    // --- РАБОТА С ФАЙЛОВЕ ---
     public void saveData() {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
             oos.writeObject(mainCatalog);
@@ -82,7 +75,9 @@ public class CatalogManager {
     @SuppressWarnings("unchecked")
     private void loadData() {
         File file = new File(DATA_FILE);
-        if (!file.exists()) return;
+        
+        if (!file.exists()) 
+            return;
 
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(DATA_FILE))) {
             mainCatalog = (List<AudioItem>) ois.readObject();
@@ -93,19 +88,16 @@ public class CatalogManager {
         }
     }
 
-    public void exportPlaylist(String playlistName, String filename) {
+    public boolean exportPlaylist(String playlistName, String filename) {
         Playlist p = getPlaylist(playlistName);
-        if (p == null) {
-            System.out.println(" Playlist not found.");
-            return;
-        }
+        if (p == null) return false;
+
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
             oos.writeObject(p);
-            System.out.println(" Playlist exported to: " + filename);
+            return true;
         } catch (IOException e) {
             System.out.println(" Error exporting playlist: " + e.getMessage());
+            return false;
         }
     }
-    
-    public List<AudioItem> getCatalog() { return mainCatalog; }
 }

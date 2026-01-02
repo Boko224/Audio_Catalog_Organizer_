@@ -1,3 +1,4 @@
+package org.audio.model;
 
 public class Audiobook extends AudioItem {
     public Audiobook(String title, String author, String genre, int year, double duration) {

@@ -1,3 +1,5 @@
+package org.audio.model;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,6 +26,7 @@ public class Playlist implements Serializable {
         return items.removeIf(i -> i.getTitle().equalsIgnoreCase(title));
     }
 
+    // Сортиране на плейлиста по заглавия
     public void sortPlaylistByTitle() {
         items.sort(Comparator.comparing(AudioItem::getTitle));
     }

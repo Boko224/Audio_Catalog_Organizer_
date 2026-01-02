@@ -1,3 +1,4 @@
+package org.audio.model;
 
 public class Podcast extends AudioItem {
     private String host; 
